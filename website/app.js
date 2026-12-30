@@ -78,3 +78,55 @@ function initDashboard(){
  const welcome=document.getElementById('dashboard-welcome');if(welcome)welcome.textContent='Welcome, '+session.name+'. Your MADDA learning space is ready.';
  document.getElementById('signout-button')?.addEventListener('click',()=>{localStorage.removeItem(SESSION_KEY);location.hash='#/signin';});
 }
+
+/* MADDA authentication client: server-managed HttpOnly sessions. */
+const MADDA_AUTH_API='https://madda-auth-api.onrender.com';
+async function maddaAuthRequest(path,options={}){
+ const response=await fetch(MADDA_AUTH_API+path,{...options,credentials:'include',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok)throw new Error(data.error||'The request could not be completed.');
+ return data;
+}
+function initAuth(){
+ const panel=document.getElementById('auth-panel');
+ const tabs=[...document.querySelectorAll('[data-auth-tab]')];
+ const feedback=()=>document.getElementById('auth-feedback');
+ function message(value){const el=feedback();if(el)el.textContent=value;}
+ function bindLogin(){
+  document.getElementById('signin-form')?.addEventListener('submit',async e=>{
+   e.preventDefault();const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;message('Checking your account…');
+   try{await maddaAuthRequest('/api/auth/login',{method:'POST',body:JSON.stringify({email:document.getElementById('signin-email').value,password:document.getElementById('signin-password').value})});location.hash='#/dashboard';}
+   catch(err){message(err.message);}
+   finally{button.disabled=false;}
+  });
+ }
+ function show(which){
+  tabs.forEach(t=>t.classList.toggle('active',t.dataset.authTab===which));
+  if(which==='signin'){
+   panel.innerHTML='<form id="signin-form" class="auth-form"><label for="signin-email">Email address</label><input id="signin-email" type="email" autocomplete="username" placeholder="learner@madda.demo" required><label for="signin-password">Password</label><input id="signin-password" type="password" autocomplete="current-password" required><button class="button primary auth-submit" type="submit">Sign in to MADDA ↗</button><p class="form-feedback" id="auth-feedback" role="status" aria-live="polite"></p><p class="password-hint">Password recovery will be available after email delivery is connected.</p></form>';bindLogin();
+  }else{
+   panel.innerHTML='<form id="register-form" class="auth-form"><label for="register-name">Full name</label><input id="register-name" type="text" maxlength="80" autocomplete="name" required><label for="register-email">Email address</label><input id="register-email" type="email" maxlength="254" autocomplete="email" required><label for="register-password">Create password</label><input id="register-password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required><small class="password-hint">Use at least 10 characters. Do not reuse a sensitive password for this pilot.</small><label for="register-confirm">Confirm password</label><input id="register-confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" required><label class="consent-row"><input id="register-consent" type="checkbox" required> I understand this pilot does not yet send email verification messages.</label><button class="button primary auth-submit" type="submit">Create MADDA account ↗</button><p class="form-feedback" id="auth-feedback" role="status" aria-live="polite"></p></form>';
+   document.getElementById('register-form').addEventListener('submit',async e=>{
+    e.preventDefault();const name=document.getElementById('register-name').value.trim(),email=document.getElementById('register-email').value.trim(),password=document.getElementById('register-password').value,confirm=document.getElementById('register-confirm').value,button=e.currentTarget.querySelector('button[type=submit]');
+    if(password!==confirm){message('Your passwords do not match.');return;}
+    button.disabled=true;message('Creating your account securely…');
+    try{await maddaAuthRequest('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password})});location.hash='#/dashboard';}
+    catch(err){message(err.message);}
+    finally{button.disabled=false;}
+   });
+  }
+ }
+ tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.authTab)));
+ document.getElementById('fill-demo')?.addEventListener('click',()=>{show('signin');document.getElementById('signin-email').value='learner@madda.demo';message('Demo email filled. Enter the demo password shown below.');});
+ bindLogin();
+}
+async function initDashboard(){
+ const welcome=document.getElementById('dashboard-welcome');
+ if(welcome)welcome.textContent='Verifying your secure session…';
+ try{
+  const result=await maddaAuthRequest('/api/auth/me');
+  if(welcome)welcome.textContent='Welcome, '+result.user.name+'. Your MADDA learning space is ready.';
+  const signout=document.getElementById('signout-button');
+  signout?.addEventListener('click',async()=>{signout.disabled=true;try{await maddaAuthRequest('/api/auth/logout',{method:'POST'});}finally{location.hash='#/signin';}});
+ }catch{location.hash='#/signin';}
+}
