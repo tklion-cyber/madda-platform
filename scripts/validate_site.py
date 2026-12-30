@@ -31,7 +31,7 @@ if not errors:
 
     keys = {item[1] for item in routes}
     for route in re.findall(r'href="#/([^"]+)"', html + js):
-        route = route.split("/", 1)[0]
+        route = route.split("/", 1)[0].split("#", 1)[0]
         if route and route not in keys:
             errors.append(f"Link points to missing route: #/{route}")
 
