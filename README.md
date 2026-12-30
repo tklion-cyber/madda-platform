@@ -1,38 +1,50 @@
 # MADDA Platform
 
-MADDA is an Ethiopia-first digital learning and cultural platform intended to connect learners, educators, schools, languages and communities.
+MADDA is an Ethiopia-first digital learning and cultural platform concept connecting learners, educators, language communities and cultural knowledge.
 
-> Project status: planning and starter repository. Product claims, budgets, market sizes and performance targets in this repository are planning assumptions until validated.
+> **Honest status:** this repository currently contains a public website preview and project planning documents. It is not yet a production learning platform. There are no live accounts, course database, AI tutor, translation service, payment processing or user-submission backend.
 
-## Vision
-Make language learning, cultural knowledge and accessible education easier to discover and use through a trusted digital platform.
+## Product direction
+- **MADDA Learn:** structured learning pathways, lessons and practice.
+- **MADDA Language Intelligence:** reviewed vocabulary and language resources, with future language technology.
+- **MADDA AI Tutor:** a later, safeguarded learning assistant.
+- **MADDA Library:** curated educational and cultural resources.
+- **MADDA Education:** future tools for educators and institutions.
+- **MADDA Culture & Connect:** community stories, creativity and cultural knowledge.
 
-## Initial product direction
-- **MADDA Learn:** structured language and learning experiences.
-- **MADDA Language Intelligence:** vocabulary, dictionary, translation and language-support tools.
-- **MADDA AI Tutor:** guided practice and explanations, introduced only after content and safety foundations are ready.
-- **MADDA Library:** curated learning and cultural resources.
-- **MADDA Education:** tools and resources for schools and educators.
-- **MADDA Culture & Connect:** community, culture and participation experiences.
+## Repository structure
+- `website/` — static responsive website.
+- `docs/` — project brief, requirements, architecture, roadmap, finance, governance and risks.
+- `scripts/` — repository validation helpers.
+- `.github/workflows/` — automated source validation.
 
-## MVP principles
-1. Start with one clearly defined learner journey.
-2. Validate content with qualified language and education reviewers.
-3. Keep the first release lightweight, accessible and mobile-first.
-4. Do not imply that demo authentication, saved progress or AI features are production services.
-5. Collect the minimum personal data necessary and protect minors.
+## Run locally
+From the repository root:
 
-## Repository map
-- `docs/` — strategy, requirements, architecture, roadmap, finance and governance.
-- `website/` — static public-facing starter experience.
-- `assets/` — reserved for approved brand and media assets.
-- `.github/workflows/` — GitHub Pages deployment workflow.
+```bash
+cd website
+python -m http.server 8000
+```
 
-## Local preview
-Open `website/index.html` in a browser. For a local server, run `python -m http.server 8000` from the `website` directory and visit `http://localhost:8000`.
+Open `http://localhost:8000`. The website is plain HTML, CSS and JavaScript; no package installation or build step is required.
 
 ## Deployment
-The included workflow publishes the `website/` directory to GitHub Pages when pushed to the `main` branch. In repository Settings → Pages, select GitHub Actions if GitHub does not select it automatically.
+The public static website is hosted on Render and automatically redeploys from the `main` branch:
+
+- Live site: https://madda-platform.onrender.com
+- Render service dashboard: https://dashboard.render.com/static/srv-dcqdul9ksfps738sjdc0
+
+The GitHub Actions workflow validates JavaScript syntax, expected site files and internal hash routes on every push. GitHub Pages is not the active host; its previous workflow failed because Pages had not been enabled in repository settings.
+
+## Project documents
+Start with:
+1. `docs/project-overview.md`
+2. `docs/product-requirements.md`
+3. `docs/technical-architecture.md`
+4. `docs/development-roadmap.md`
+5. `docs/governance-and-safeguarding.md`
+
+Financial figures and adoption targets in planning documents are hypotheses, not verified quotations, forecasts or commitments. See `docs/financial-plan.md` and `docs/risks-and-assumptions.md`.
 
 ## Governance
-See `docs/governance-and-safeguarding.md`. This repository is a project starting point, not a claim that MADDA is already a registered institution, accredited education provider or production-ready AI service.
+MADDA should not collect children's personal data, publish unreviewed language claims or launch open community features until the required privacy, safeguarding, moderation and editorial processes are in place.
