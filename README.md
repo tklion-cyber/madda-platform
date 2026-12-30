@@ -2,7 +2,7 @@
 
 MADDA is an Ethiopia-first digital learning and cultural platform concept connecting learners, educators, language communities and cultural knowledge.
 
-> **Honest status:** this repository currently contains a public website preview and project planning documents. It is not yet a production learning platform. There are no live accounts, course database, AI tutor, translation service, payment processing or user-submission backend.
+> **Honest status:** this repository currently contains a public website preview and project planning documents. It is not yet a production learning platform. The website now includes a server-authentication API implementation under `api/`. Account registration and login require the Render API and PostgreSQL Blueprint to be deployed and configured. Email verification, password recovery, and production operational review remain outstanding.
 
 ## Product direction
 - **MADDA Learn:** structured learning pathways, lessons and practice.
@@ -48,3 +48,14 @@ Financial figures and adoption targets in planning documents are hypotheses, not
 
 ## Governance
 MADDA should not collect children's personal data, publish unreviewed language claims or launch open community features until the required privacy, safeguarding, moderation and editorial processes are in place.
+
+
+## Authentication pilot
+- API source: `api/server.js`
+- Database: PostgreSQL users and hashed session tokens.
+- Password hashing: bcrypt.
+- Session transport: secure, HttpOnly, SameSite=None cookie.
+- Login throttling and security headers are enabled.
+- The public demo account is `learner@madda.demo`; its password is supplied as a Render secret during Blueprint approval and is not committed to source.
+- New accounts are stored in PostgreSQL. Email verification and password reset require an email provider and are not yet enabled.
+- Do not use sensitive or reused passwords during the pilot.
